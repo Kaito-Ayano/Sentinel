@@ -3,6 +3,9 @@
   "use strict";
   const $ = s => document.querySelector(s);
 
+  // 制度条款检索（RAG）：装载反舞弊条款包（policy.js + rag.js，阈值与 engine.js THRESH 对齐）
+  if (window.PolicyRAG && window.PolicyLib) window.PolicyRAG.index(window.PolicyLib.packs.fraud);
+
   const params = { r1: 5, r2: 3, ip: 5, dev: 3, addr: 5, amt: 8 }; // 默认阈值（规格 v1.1 §3）
   let result = null, trendChart = null, graphChart = null;
 
@@ -311,8 +314,12 @@
       const sel = s => `value="${s}"` + (r.status === s ? " selected" : "");
       const tags = ["r1", "r2", "r3", "r4", "r5"].filter(k => v.hits.includes(k))
         .map(k => `<span class="tag hit">${k.toUpperCase()}</span>`).join("") || `<span class="tag ok">-</span>`;
+      const cite = (window.PolicyRAG && window.PolicyLib) ? window.PolicyRAG.citeForAccount(v.hits, 2) : [];
+      const citeDiv = cite.length
+        ? `<div style="font-size:10px;color:#6b7a8c;margin-top:2px" title="${escHtml(cite.map(c => c.clause.id + " " + c.clause.text).join("\n"))}">依据：${escHtml(cite.map(c => c.clause.id).join(" · "))}</div>`
+        : "";
       return `<tr data-id="${id}" class="tr-${r.status}">
-        <td class="num">${id}</td><td class="num"><b>${v.risk}</b></td><td>${tags}</td>
+        <td class="num">${id}</td><td class="num"><b>${v.risk}</b></td><td>${tags}${citeDiv}</td>
         <td class="num">${v.nOrders}</td><td class="num">${fmt(v.reg)}</td>
         <td><select class="status"><option ${sel("pending")}>待处理</option><option ${sel("confirmed")}>确认</option><option ${sel("excluded")}>排除</option></select></td>
         <td><input class="r-op" type="text" value="${escHtml(r.operator || globalOp())}"></td>
@@ -332,11 +339,12 @@
   function exportCsv() {
     const fmt = d => window.AuditEngine.fmtDay(d);
     const esc = s => `"${String(s == null ? "" : s).replace(/"/g, '""')}"`;
-    const head = ["account_id", "risk", "hit_rules", "orders", "reg_date", "status", "operator", "note", "reviewed_at"];
+    const head = ["account_id", "risk", "hit_rules", "cited_clauses", "orders", "reg_date", "status", "operator", "note", "reviewed_at"];
     const lines = [head.join(",")];
     for (const { id, v } of reviewList()) {
       const r = reviews[id] || { status: "pending", operator: "", note: "", ts: "" };
-      lines.push([id, v.risk, v.hits.join("+"), v.nOrders, fmt(v.reg), r.status, r.operator || globalOp(), r.note, r.ts].map(esc).join(","));
+      const cite = (window.PolicyRAG && window.PolicyLib) ? window.PolicyRAG.citeText(window.PolicyRAG.citeForAccount(v.hits, 2)) : "";
+      lines.push([id, v.risk, v.hits.join("+"), cite, v.nOrders, fmt(v.reg), r.status, r.operator || globalOp(), r.note, r.ts].map(esc).join(","));
     }
     const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");

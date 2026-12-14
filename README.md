@@ -19,6 +19,7 @@ A pure front-end demonstration of an **Agentic-AI audit workflow**: from an audi
 | **Risk rules** | Five auditable rules (R1–R5) with live threshold sliders; re-computation under 1 s |
 | **Fraud-ring graph** | ECharts force graph; nodes = accounts (circles) and shared IP / device / address (squares); click to highlight a ring |
 | **Human review** | Triage per account (confirm / exclude / pending) + operator + note; persisted in `localStorage`; exportable as a CSV evidence log |
+| **Policy citations (RAG)** | Every hit-rule row cites the policy clauses it rests on (`依据：PAF-xx`, hover for full text); the CSV evidence log gains a `cited_clauses` column. Zero-dependency deterministic retriever (`rag.js` + 20-cause `policy.js` pack, thresholds mirroring `engine.js` THRESH) |
 
 ## Risk rules (default thresholds)
 
