@@ -316,7 +316,12 @@
         .map(k => `<span class="tag hit">${k.toUpperCase()}</span>`).join("") || `<span class="tag ok">-</span>`;
       const cite = (window.PolicyRAG && window.PolicyLib) ? window.PolicyRAG.citeForAccount(v.hits, 2) : [];
       const citeDiv = cite.length
-        ? `<div style="font-size:10px;color:#6b7a8c;margin-top:2px" title="${escHtml(cite.map(c => c.clause.id + " " + c.clause.text).join("\n"))}">依据：${escHtml(cite.map(c => c.clause.id).join(" · "))}</div>`
+        ? `<div style="display:inline-flex;align-items:center;gap:3px;font-size:10px;color:#6b7a8c;margin-top:2px;cursor:help" title="${escHtml(cite.map(c => c.clause.id + " " + c.clause.text).join("\n"))}">`
+          + `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="flex:none">`
+          + `<path d="M3 1.5h7l3 3v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z" stroke="#6b7a8c" stroke-width="1.2"/>`
+          + `<path d="M10 1.5v3h3" stroke="#6b7a8c" stroke-width="1.2"/>`
+          + `<path d="M5 7.5h6M5 10h6M5 12.5h4" stroke="#6b7a8c" stroke-width="1.2" stroke-linecap="round"/></svg>`
+          + `<span>依据：${escHtml(cite.map(c => c.clause.id).join(" · "))}</span></div>`
         : "";
       return `<tr data-id="${id}" class="tr-${r.status}">
         <td class="num">${id}</td><td class="num"><b>${v.risk}</b></td><td>${tags}${citeDiv}</td>
